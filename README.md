@@ -4,10 +4,14 @@ A pocket fidget notebook for your browser. Pop it out into a small floating wind
 
 ## What's inside
 
-- **Doodle:** pen, eraser, paint bucket, undo, and a new randomly generated mandala colouring page every time. Your drawing saves automatically.
-- **Pop:** a rainbow bubble sheet. Drag across to pop a row; finish the sheet and it flips over.
-- **Spin:** a fidget spinner you flick, with momentum and friction and a best-RPM record.
-- **Click:** a clicky button, toggle switches, a dial with detents, a squishy blob, and a slider.
+Toys live on a shelf at the bottom. Drag one up onto the desk to play with it, move it by the handle on top, and drop it back on the shelf to put it away. Your desk is saved, so it's set up the way you left it next time.
+
+- **Pencil and eraser:** draw straight on the desk, underneath the toys. Strokes are stored as points, so the drawing redraws crisply when the window changes size.
+- **Notebook:** pen, eraser, paint bucket, undo, and a new randomly generated mandala colouring page every time. Resizable, and your drawing saves automatically.
+- **Pop-it:** drag across to pop a row; finish the sheet and it flips over.
+- **Spinner:** flick it and it keeps going, with momentum and friction.
+- **Squish:** a soft-body slime ball: 36 points held to a circle by soft springs, with smoothing between neighbours. Press and hold to flatten it, drag to stretch it, let go and it oozes back with a wobble.
+- **Counter, switches, dial, slider:** a tally counter, toggle switches, a dial with clicky detents, and a slider.
 
 Sound is off by default (you're in class).
 
