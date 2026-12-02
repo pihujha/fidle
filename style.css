@@ -165,12 +165,18 @@ body.pip .pop-out span, body.mini #popBtn { display: none; }
 .spin-toy { width: 160px; --spin: #4d96ff; }
 .spinner { display: block; width: 160px; height: 160px; cursor: grab; overflow: visible; }
 .spinner:active { cursor: grabbing; }
-.spinner .arms line { stroke: var(--spin); stroke-width: 62; stroke-linecap: round; }
-.spinner .lobes circle, .spinner .hub { fill: var(--spin); }
-.spinner .bearings circle { fill: #fff; stroke: #0002; stroke-width: 6; }
+.spinner .arm { stroke: var(--spin); stroke-linecap: round; }
+.spinner .ring { fill: none; stroke: var(--spin); }
+.spinner .body { fill: var(--spin); }
+.spinner .bearing { fill: #fff; stroke: #0002; stroke-width: 6; }
 .spinner .cap { fill: #fff; stroke: #0001; stroke-width: 6; }
 .spinner .shine { fill: #fff6; }
 .spinner .rotor { filter: drop-shadow(0 6px 0 #0002); }
+.kind-btn {
+  border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 2px 9px;
+  font-size: 11px; font-weight: 800; color: var(--ink); box-shadow: 0 2px 0 var(--line);
+}
+.kind-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--line); }
 .toy-foot { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 4px; font-size: 12px; color: var(--muted); }
 .toy-foot b { color: var(--ink); }
 
@@ -244,9 +250,10 @@ body.pip .pop-out span, body.mini #popBtn { display: none; }
 .goo-pad canvas { position: absolute; left: -55px; top: -55px; width: 260px; height: 260px; pointer-events: none; }
 .goo-toy .toy-foot { margin-top: -8px; }
 
-/* ---------- slider ---------- */
-.slider-toy { width: 200px; padding: 12px 14px; }
-.slider-toy input { width: 100%; accent-color: #6bcb77; height: 24px; margin: 0; display: block; }
+/* ---------- zipper ---------- */
+.zipper-toy { padding: 6px; }
+.zipper-toy canvas { display: block; width: 232px; height: 206px; touch-action: none; cursor: grab; }
+.zipper-toy canvas:active { cursor: grabbing; }
 
 /* ---------- notebook ---------- */
 .notebook { width: 280px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }

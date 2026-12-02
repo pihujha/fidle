@@ -93,22 +93,66 @@ function defineToy(id, name, icon, build) {
 defineToy('spinner', 'spinner', '🌀', () => {
   const el = html(`<div class="spin-toy">${GRIP}
     <svg class="spinner" viewBox="-150 -150 300 300">
-      <g class="rotor">
-        <g class="arms"><line x1="0" y1="0" x2="0" y2="-88"/><line x1="0" y1="0" x2="76.2" y2="44"/><line x1="0" y1="0" x2="-76.2" y2="44"/></g>
-        <g class="lobes"><circle cx="0" cy="-88" r="50"/><circle cx="76.2" cy="44" r="50"/><circle cx="-76.2" cy="44" r="50"/></g>
-        <g class="bearings"><circle cx="0" cy="-88" r="26"/><circle cx="76.2" cy="44" r="26"/><circle cx="-76.2" cy="44" r="26"/></g>
-        <circle class="hub" r="44"/><circle class="shine" cx="-10" cy="-100" r="8"/>
-      </g>
+      <g class="rotor"></g>
       <circle class="cap" r="28"/>
     </svg>
-    <div class="toy-foot"><span><b class="rpm">0</b> rpm</span><button class="mini-btn" title="Change colour">🎨</button></div>
+    <div class="toy-foot"><span><b class="rpm">0</b> rpm</span><button class="kind-btn" title="Switch to a different spinner"></button></div>
   </div>`);
-  const svg = $('svg', el), rotor = $('.rotor', el), rpmEl = $('.rpm', el);
-  const COLORS = ['#4d96ff', '#ff5d8f', '#6bcb77', '#ff9f1c', '#9b5de5', '#2d2a32', '#ffd93d'];
-  let ci = store.get('spinColor', 0);
-  const paint = () => el.style.setProperty('--spin', COLORS[ci % COLORS.length]);
+  const svg = $('svg', el), rotor = $('.rotor', el), rpmEl = $('.rpm', el), kindBtn = $('.kind-btn', el);
+
+  // ---- the different kinds of spinner (drag: how much speed it keeps per second) ----
+  const P = (a, r) => [r * Math.sin(a), -r * Math.cos(a)]; // polar → x, y (0 = straight up)
+  const lobes = (n, dist, r) => {
+    let arms = '', bodies = '', bearings = '';
+    for (let i = 0; i < n; i++) {
+      const [x, y] = P((i / n) * Math.PI * 2, dist);
+      arms += `<line class="arm" x1="0" y1="0" x2="${x}" y2="${y}" stroke-width="${r * 1.25}"/>`;
+      bodies += `<circle class="body" cx="${x}" cy="${y}" r="${r}"/>`;
+      bearings += `<circle class="bearing" cx="${x}" cy="${y}" r="${r * 0.52}"/>`;
+    }
+    return arms + bodies + bearings + '<circle class="body" r="44"/>';
+  };
+  const wheel = () => {
+    let s = '<circle class="ring" r="112" stroke-width="30"/>';
+    for (let i = 0; i < 3; i++) { const [x, y] = P((i / 3) * Math.PI * 2, 112); s += `<line class="arm" x1="0" y1="0" x2="${x}" y2="${y}" stroke-width="20"/>`; }
+    for (let i = 0; i < 6; i++) { const [x, y] = P(((i + 0.5) / 6) * Math.PI * 2, 112); s += `<circle class="bearing" cx="${x}" cy="${y}" r="9"/>`; }
+    return s + '<circle class="body" r="46"/>';
+  };
+  const shuriken = (n) => {
+    let s = '';
+    for (let i = 0; i < n; i++) {
+      s += `<path class="body" transform="rotate(${(360 / n) * i})" d="M -26 -26 Q 10 -110 120 -118 Q 50 -70 34 -14 Z"/>`;
+    }
+    return s + '<circle class="body" r="48"/><circle class="bearing" r="40" style="fill:none;stroke-width:5;stroke:#fff8"/>';
+  };
+  const gear = (teeth) => {
+    let d = '';
+    for (let i = 0; i < teeth; i++) {
+      const a = (i / teeth) * Math.PI * 2, w = Math.PI / teeth;
+      const pts = [P(a - w * 0.95, 98), P(a - w * 0.55, 126), P(a + w * 0.55, 126), P(a + w * 0.95, 98)];
+      d += (i ? 'L' : 'M') + pts.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join(' L ') + ' ';
+    }
+    let s = `<path class="body" d="${d}Z"/>`;
+    for (let i = 0; i < 5; i++) { const [x, y] = P((i / 5) * Math.PI * 2, 70); s += `<circle class="bearing" cx="${x}" cy="${y}" r="17"/>`; }
+    return s;
+  };
+  const KINDS = [
+    { name: 'classic', color: '#ff5d8f', drag: 0.88, svg: lobes(3, 88, 50) },
+    { name: 'quad', color: '#4d96ff', drag: 0.86, svg: lobes(4, 92, 40) },
+    { name: 'bar', color: '#6bcb77', drag: 0.8, svg: lobes(2, 96, 46) },
+    { name: 'wheel', color: '#ff9f1c', drag: 0.93, svg: wheel() },
+    { name: 'shuriken', color: '#9b5de5', drag: 0.9, svg: shuriken(4) },
+    { name: 'gear', color: '#f4b400', drag: 0.91, svg: gear(12) },
+  ];
+  let ki = store.get('spinKind', 0) % KINDS.length, kind;
+  const paint = () => {
+    kind = KINDS[ki];
+    rotor.innerHTML = kind.svg + '<circle class="shine" cx="-12" cy="-96" r="8"/>';
+    el.style.setProperty('--spin', kind.color);
+    kindBtn.textContent = kind.name + ' ↻';
+  };
   paint();
-  $('.mini-btn', el).addEventListener('click', () => { ci++; store.set('spinColor', ci); paint(); sfx.tick(); });
+  kindBtn.addEventListener('click', () => { ki = (ki + 1) % KINDS.length; store.set('spinKind', ki); paint(); sfx.click(); });
 
   let angle = 0, vel = 0, grab = null, lastRpm = -1;
   svg.addEventListener('pointerdown', (e) => {
@@ -131,7 +175,7 @@ defineToy('spinner', 'spinner', '🌀', () => {
   tickers.push((dt) => {
     if (!grab && vel) {
       angle += vel * dt;
-      vel *= Math.pow(0.88, dt);                           // air drag
+      vel *= Math.pow(kind.drag, dt);                      // air drag (heavier kinds keep going longer)
       vel -= Math.sign(vel) * Math.min(Math.abs(vel), 12 * dt); // bearing friction
     }
     rotor.setAttribute('transform', `rotate(${angle % 360})`);
@@ -370,11 +414,119 @@ defineToy('blob', 'squish', '🫠', () => {
   return el;
 });
 
-/* ---------- slider ---------- */
-defineToy('slider', 'slider', '🎚️', () => {
-  const el = html(`<div class="card slider-toy">${GRIP}<input type="range" min="0" max="20" value="10"></div>`);
-  let last = 10;
-  $('input', el).addEventListener('input', (e) => { if (+e.target.value !== last) { last = +e.target.value; sfx.tick(); } });
+/* ---------- zipper on a winding track ---------- */
+// (keeps the old slider's id, so saved desks still find it)
+defineToy('slider', 'zipper', '🤐', () => {
+  const W = 232, H = 206;
+  const el = html(`<div class="card zipper-toy">${GRIP}<canvas></canvas></div>`);
+  const canvas = $('canvas', el), g = canvas.getContext('2d');
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  g.scale(dpr, dpr);
+
+  // the track: a squiggle that goes up, over, dips, over again and down
+  const CTRL = [[22, 192], [22, 130], [24, 76], [50, 40], [84, 42], [100, 80], [104, 128], [118, 152],
+    [138, 142], [144, 100], [150, 58], [180, 34], [208, 52], [212, 100], [210, 150], [206, 194]];
+  // smooth curve through the control points (Catmull-Rom)…
+  const dense = [];
+  for (let i = 0; i < CTRL.length - 1; i++) {
+    const p0 = CTRL[Math.max(0, i - 1)], p1 = CTRL[i], p2 = CTRL[i + 1], p3 = CTRL[Math.min(CTRL.length - 1, i + 2)];
+    for (let t = 0; t < 1; t += 0.02) {
+      const t2 = t * t, t3 = t2 * t;
+      dense.push([0, 1].map((k) => 0.5 * (2 * p1[k] + (p2[k] - p0[k]) * t
+        + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * t3)));
+    }
+  }
+  dense.push(CTRL.at(-1));
+  // …then evenly spaced points every 2px, so teeth come out evenly spaced
+  const STEP = 2, path = [dense[0].slice()];
+  let prev = dense[0], need = STEP;
+  for (let i = 1; i < dense.length; i++) {
+    let [x0, y0] = prev;
+    const [x1, y1] = dense[i];
+    let seg = Math.hypot(x1 - x0, y1 - y0);
+    while (seg >= need) {
+      const t = need / seg;
+      x0 += (x1 - x0) * t; y0 += (y1 - y0) * t;
+      path.push([x0, y0]);
+      seg -= need; need = STEP;
+    }
+    need -= seg; prev = dense[i];
+  }
+  const n = path.length;
+  const ang = path.map((_, i) => {
+    const a = path[Math.max(0, i - 1)], b = path[Math.min(n - 1, i + 1)];
+    return Math.atan2(b[1] - a[1], b[0] - a[0]);
+  });
+
+  // everything before the pull is zipped up; everything after it is open
+  let pos = Math.round(clamp(store.get('zip', 0.5), 0, 1) * (n - 1));
+  const OPEN = 9, TOOTH_EVERY = 3;
+  const gap = (i) => (i <= pos ? 0 : Math.min(1, (i - pos) / 16)); // opens in a V just past the pull
+  const off = (i, s, d) => [path[i][0] - Math.sin(ang[i]) * s * d, path[i][1] + Math.cos(ang[i]) * s * d];
+
+  function line(from, to, pointAt) {
+    g.beginPath();
+    for (let i = from; i <= to; i++) { const [x, y] = pointAt(i); i === from ? g.moveTo(x, y) : g.lineTo(x, y); }
+    g.stroke();
+  }
+  function draw() {
+    g.clearRect(0, 0, W, H);
+    g.lineCap = g.lineJoin = 'round';
+    // pink lining shows through where it's open
+    if (pos < n - 1) { g.strokeStyle = '#ffd0de'; g.lineWidth = OPEN * 2 + 4; line(pos, n - 1, (i) => path[i]); }
+    // the two fabric tapes
+    g.strokeStyle = '#4a5a8c'; g.lineWidth = 10;
+    for (const s of [-1, 1]) line(0, n - 1, (i) => off(i, s, 5 + OPEN * gap(i)));
+    // teeth, alternating sides; they interlock in the middle when zipped
+    for (let i = 1; i < n - 1; i += TOOTH_EVERY) {
+      const s = (i / TOOTH_EVERY) % 2 < 1 ? -1 : 1;
+      const [x, y] = off(i, s, 1.5 + OPEN * gap(i));
+      g.save(); g.translate(x, y); g.rotate(ang[i]);
+      g.fillStyle = '#e8c25a'; g.strokeStyle = '#b8902e'; g.lineWidth = 0.8;
+      g.beginPath(); g.roundRect(-2, -3.6, 4, 7.2, 1.2); g.fill(); g.stroke();
+      g.restore();
+    }
+    // the pull: tab lying back over the zipped side, then the slider body on top
+    const [px, py] = path[pos];
+    g.save(); g.translate(px, py); g.rotate(ang[pos]);
+    const metal = g.createLinearGradient(0, -12, 0, 12);
+    metal.addColorStop(0, '#f4f4f8'); metal.addColorStop(0.5, '#c9cbd6'); metal.addColorStop(1, '#9fa2b2');
+    g.fillStyle = metal; g.strokeStyle = '#7d8094'; g.lineWidth = 1;
+    g.beginPath(); g.roundRect(-36, -6.5, 30, 13, 6.5); g.fill(); g.stroke();
+    g.fillStyle = '#7d8094'; g.beginPath(); g.roundRect(-30, -2.5, 12, 5, 2.5); g.fill();
+    g.fillStyle = metal;
+    g.beginPath(); g.roundRect(-11, -12, 22, 24, 7); g.fill(); g.stroke();
+    g.restore();
+  }
+  draw();
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const r = canvas.getBoundingClientRect();
+    const local = (ev) => [(ev.clientX - r.left) * (W / r.width), (ev.clientY - r.top) * (H / r.height)];
+    const [x, y] = local(e);
+    // grab the pull itself (anywhere on the slider or its tab)
+    const [px, py] = path[pos];
+    if (Math.hypot(x - px, y - py) > 30) return;
+    let lastTooth = Math.floor(pos / TOOTH_EVERY), lastTick = 0;
+    follow(canvas, e, (ev) => {
+      const [mx, my] = local(ev);
+      // slide to the closest point on the track near where the pull already is (so it can't jump across loops)
+      let best = pos, bd = Infinity;
+      for (let i = Math.max(0, pos - 40); i <= Math.min(n - 1, pos + 40); i++) {
+        const d = (path[i][0] - mx) ** 2 + (path[i][1] - my) ** 2;
+        if (d < bd) { bd = d; best = i; }
+      }
+      if (best === pos) return;
+      const wasEnd = pos === 0 || pos === n - 1;
+      pos = best;
+      draw();
+      const tooth = Math.floor(pos / TOOTH_EVERY), now = performance.now();
+      if (tooth !== lastTooth && now - lastTick > 18) { sfx.tick(); lastTick = now; }
+      lastTooth = tooth;
+      if (!wasEnd && (pos === 0 || pos === n - 1)) sfx.boop(); // all the way open / all the way zipped
+    }, () => store.set('zip', pos / (n - 1)));
+  });
   return el;
 });
 
@@ -715,9 +867,22 @@ function drawStroke(s) {
   const p = s.p;
   dctx.beginPath();
   if (p.length === 2) { dctx.arc(p[0], p[1], s.w / 2, 0, Math.PI * 2); dctx.fill(); return; }
+  // smooth curve: each point is a control point, the curve passes through the midpoints between them
   dctx.moveTo(p[0], p[1]);
-  for (let i = 2; i < p.length; i += 2) dctx.lineTo(p[i], p[i + 1]);
+  for (let i = 2; i < p.length - 2; i += 2) {
+    dctx.quadraticCurveTo(p[i], p[i + 1], (p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2);
+  }
+  dctx.lineTo(p.at(-2), p.at(-1));
   dctx.stroke();
+}
+// gently average each point with its neighbours (ends stay put) to take the wobble out of a stroke
+function smoothPoints(p, passes = 2) {
+  for (let k = 0; k < passes; k++) {
+    const q = p.slice();
+    for (let i = 2; i < p.length - 2; i++) q[i] = (p[i - 2] + 2 * p[i] + p[i + 2]) / 4;
+    p = q;
+  }
+  return p.map((v) => Math.round(v * 10) / 10);
 }
 let strokeSaveTimer;
 const saveStrokes = () => {
@@ -728,21 +893,29 @@ const saveStrokes = () => {
 deskCanvas.addEventListener('pointerdown', (e) => {
   if (!holding) return;
   const r = deskCanvas.getBoundingClientRect();
-  const pt = (ev) => [Math.round(ev.clientX - r.left), Math.round(ev.clientY - r.top)];
+  const pt = (ev) => [Math.round((ev.clientX - r.left) * 10) / 10, Math.round((ev.clientY - r.top) * 10) / 10];
   const s = holding === 'eraser' ? { w: ERASER_W, e: 1, p: pt(e) } : { c: penColor, w: PENCIL_W, p: pt(e) };
   drawStroke(s);
   follow(deskCanvas, e, (ev) => {
     const evs = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [];
     strokeStyle(s);
-    dctx.beginPath();
-    dctx.moveTo(s.p.at(-2), s.p.at(-1));
     for (const q of evs.length ? evs : [ev]) {
-      const [x, y] = pt(q);
-      if (x === s.p.at(-2) && y === s.p.at(-1)) continue;
-      s.p.push(x, y); dctx.lineTo(x, y);
+      const [x, y] = pt(q), p = s.p;
+      if (Math.hypot(x - p.at(-2), y - p.at(-1)) < 2) continue; // ignore tiny jitter
+      p.push(x, y);
+      // draw the new bit as a curve: from the last midpoint to the new one, bending through the last point
+      const m = p.length;
+      const ax = m >= 6 ? (p[m - 6] + p[m - 4]) / 2 : p[m - 4], ay = m >= 6 ? (p[m - 5] + p[m - 3]) / 2 : p[m - 3];
+      dctx.beginPath();
+      dctx.moveTo(ax, ay);
+      dctx.quadraticCurveTo(p[m - 4], p[m - 3], (p[m - 4] + x) / 2, (p[m - 3] + y) / 2);
+      dctx.stroke();
     }
-    dctx.stroke();
-  }, () => { strokes.push(s); cleared = null; saveStrokes(); });
+  }, () => {
+    s.p = smoothPoints(s.p);
+    strokes.push(s); cleared = null; saveStrokes();
+    sizeDeskCanvas(); // redraw with the smoothed version
+  });
 });
 
 function hold(tool) {
