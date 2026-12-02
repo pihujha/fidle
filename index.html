@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>fidle</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="bar">
+      <span class="logo">fidle<span class="dot">.</span></span>
+      <div class="bar-actions">
+        <button id="soundBtn" class="icon-btn" title="Sound">🔇</button>
+        <button id="popBtn" class="icon-btn pop-out" title="Pop out into a floating mini window">⧉ <span>pop out</span></button>
+      </div>
+    </header>
+
+    <main>
+      <!-- DOODLE -->
+      <section class="panel" data-panel="draw">
+        <div class="swatches" id="swatches"></div>
+        <div class="tool-row">
+          <button class="tool active" data-tool="pen" title="Pen">✏️</button>
+          <button class="tool" data-tool="fill" title="Paint bucket">🪣</button>
+          <button class="tool" data-tool="eraser" title="Eraser">🧽</button>
+          <input type="range" id="size" min="3" max="60" value="10" title="Brush size">
+          <button id="undoBtn" class="tool" title="Undo">↶</button>
+          <button id="pageBtn" class="tool" title="New colouring page">🌸</button>
+          <button id="clearBtn" class="tool" title="Blank page">🗑</button>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="canvas" width="800" height="800"></canvas>
+        </div>
+      </section>
+
+      <!-- POP -->
+      <section class="panel" data-panel="pop">
+        <div class="stat-row">
+          <span>popped <b id="popCount">0</b></span>
+          <span>sheets <b id="sheetCount">0</b></span>
+        </div>
+        <div class="fit-area">
+          <div class="pop-grid" id="popGrid"></div>
+        </div>
+        <p class="hint">drag across to pop a row</p>
+      </section>
+
+      <!-- SPIN -->
+      <section class="panel" data-panel="spin">
+        <div class="stat-row">
+          <span><b id="rpm">0</b> rpm</span>
+          <span>best <b id="bestRpm">0</b></span>
+        </div>
+        <div class="fit-area">
+          <svg id="spinner" viewBox="-150 -150 300 300">
+            <g id="rotor">
+              <g class="arms">
+                <line x1="0" y1="0" x2="0" y2="-88" />
+                <line x1="0" y1="0" x2="76.2" y2="44" />
+                <line x1="0" y1="0" x2="-76.2" y2="44" />
+              </g>
+              <g class="lobes">
+                <circle cx="0" cy="-88" r="50" />
+                <circle cx="76.2" cy="44" r="50" />
+                <circle cx="-76.2" cy="44" r="50" />
+              </g>
+              <g class="bearings">
+                <circle cx="0" cy="-88" r="26" />
+                <circle cx="76.2" cy="44" r="26" />
+                <circle cx="-76.2" cy="44" r="26" />
+              </g>
+              <circle class="hub" r="44" />
+              <circle class="shine" cx="-10" cy="-100" r="8" />
+            </g>
+            <circle class="cap" r="28" />
+          </svg>
+        </div>
+        <div class="row-center">
+          <button id="spinColor" class="chip">🎨 colour</button>
+          <button id="spinFlick" class="chip">💨 flick</button>
+        </div>
+      </section>
+
+      <!-- CLICK -->
+      <section class="panel scroll" data-panel="click">
+        <div class="card">
+          <button id="clicker" class="clicker"><span>click</span></button>
+          <div class="muted center"><b id="clickCount">0</b> clicks</div>
+        </div>
+
+        <div class="card">
+          <div class="switches" id="switches"></div>
+        </div>
+
+        <div class="card two">
+          <div class="dial-box">
+            <div id="dial" class="dial"><div class="dial-knob"><i></i></div></div>
+            <div class="muted center"><b id="dialVal">0</b></div>
+          </div>
+          <div class="blob-box">
+            <div id="blob" class="blob"></div>
+            <div class="muted center">squish</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <input type="range" id="slider" class="big-slider" min="0" max="20" value="10">
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabs">
+      <button data-tab="draw">✏️<span>doodle</span></button>
+      <button data-tab="pop">🫧<span>pop</span></button>
+      <button data-tab="spin">🌀<span>spin</span></button>
+      <button data-tab="click">🔘<span>click</span></button>
+    </nav>
+  </div>
+
+  <div id="away" hidden>
+    <div class="away-card">
+      <div class="away-emoji">🫧</div>
+      <h2>fidle is floating</h2>
+      <p>It's in a mini window on top of everything. Drag it wherever you like.</p>
+      <button id="bringBack" class="chip">bring it back here</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
